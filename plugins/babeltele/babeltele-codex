@@ -22,10 +22,6 @@ case "$mode" in
         ;;
 esac
 
-encode() {
-    babeltele --level "$level" --optimize "$optimize" "$@"
-}
-
 encode_prompt() {
     python3 -B "$(dirname "$0")/encode.py" "$1" --level "$level" --optimize "$optimize"
 }
@@ -41,10 +37,8 @@ case "$1" in
         else
             printf '%s\n' "$reasoning_guidance"
         fi
-        encode --kind prose --lang en <<'GUIDANCE'
-Preserve literal code, commands, identifiers, and quotations.
-GUIDANCE
-        printf '\nEncode longer working notes with `babeltele --level %s --optimize %s`.\n' "$level" "$optimize"
+        printf '%s\n' 'Preserve literal code, commands, identifiers, and quotations.'
+        printf 'Before saving prose notes or handoffs, pipe the text to the `encode` subcommand of `%s`. It runs `babeltele --level %s --optimize %s` on the text.\n' "$0" "$level" "$optimize"
         ;;
     exec)
         shift

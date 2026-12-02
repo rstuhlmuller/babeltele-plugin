@@ -14,7 +14,7 @@ Install BabelTele for me from https://github.com/rstuhlmuller/babeltele-plugin. 
 
 ## What it does
 
-BabelTele compresses working notes, plans, and handoffs locally. Codex startup hooks load the guidance automatically for sessions and subagents. Other coding agents can load the same guidance from their instructions and run the encoder in their terminal.
+BabelTele compresses working notes, plans, and handoffs locally. Codex startup hooks load guidance automatically for sessions and subagents. Use the installed wrapper’s `encode` command to run the CLI on actual notes and handoffs. Other coding agents can load the same guidance from their instructions and run the encoder in their terminal.
 
 ## What changes
 
@@ -54,7 +54,7 @@ BabelTele encodes locally and works with any model provider supported by Codex. 
 
 Use `encode` in place of `exec` to preview the compressed text or encode a working note. The wrapper preserves quoted text and Markdown code spans. Put exact identifiers and commands in quotes or backticks. Compression of the surrounding prose is lossy.
 
-The CLI wrapper compresses the input before Codex receives it. The desktop chat composer sends its original text. The session startup hook instructs the parent agent to use BabelTele for reasoning and routine activity narration, including the opening commentary and pre-tool announcements. The subagent startup hook instructs subagents to use BabelTele for all authored prose, including status reports and final handoffs to the parent. The parent writes user-facing updates and final answers in English. Codex generates its own tool activity labels. Delivery of the instruction is deterministic. Codex keeps private reasoning outside the hook interface, so the plugin cannot verify whether the model followed it. [Codex hook reference](https://learn.chatgpt.com/docs/hooks)
+The CLI wrapper compresses the input before Codex receives it. The desktop chat composer sends its original text. The session startup hook instructs the parent agent to use BabelTele for reasoning and routine activity narration, including the opening commentary and pre-tool announcements. The subagent startup hook instructs subagents to use BabelTele for all authored prose, including status reports and final handoffs to the parent. The parent writes user-facing updates and final answers in English. Codex generates its own tool activity labels. The hooks emit fixed instructions and the configured mode. The wrapper runs the local encoder on the actual text it receives. Codex keeps commentary and private reasoning outside the hook interface, so their use of BabelTele depends on the model following the instruction. [Codex hook reference](https://learn.chatgpt.com/docs/hooks)
 
 ## Token savings
 

@@ -54,6 +54,7 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
             command = hooks[event][0]["hooks"][0]["command"]
             guidance = run("/bin/sh", "-c", command, data=envelope).stdout
             assert f"`babeltele --level {level} --optimize {optimize}`" in guidance
+            assert f"pipe the text to the `encode` subcommand of `{script}`" in guidance
             if event == "SessionStart":
                 assert guidance.startswith("Reason in BabelTele from the start.")
                 assert "Write routine activity narration directly in BabelTele." in guidance
@@ -121,5 +122,7 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     failed = run(script, "exec", "-c", 'model_provider="my_gateway"', check=False)
     assert failed.returncode != 0 and not failed.stdout
     assert "exec: 3 runs" in run("python3", report).stdout
+    assert "pipe the text to the `encode` subcommand" in run(script, "hook").stdout
+    assert "pipe the text to the `encode` subcommand" in run(script, "hook-subagent").stdout
 
 print("BabelTele smoke checks passed.")
