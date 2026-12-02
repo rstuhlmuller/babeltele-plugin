@@ -57,6 +57,8 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
             if event == "SessionStart":
                 assert guidance.startswith("Reason in BabelTele from the start.")
                 assert "Write routine activity narration directly in BabelTele." in guidance
+                assert "your first commentary message and pre-tool announcements" in guidance
+                assert "Check config → verify defaults." in guidance
                 assert "Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English." in guidance
             else:
                 assert guidance.startswith("As a subagent, use BabelTele exclusively")
@@ -71,6 +73,8 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     submitted = run(script, "exec").stdout
     assert submitted.startswith("Reason in BabelTele from the start.")
     assert "Write routine activity narration directly in BabelTele." in submitted
+    assert "your first commentary message and pre-tool announcements" in submitted
+    assert "Check config → verify defaults." in submitted
     assert "Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English." in submitted
     assert submitted.split("\n\n", 1)[1].rstrip("\n") == expected.rstrip("\n")
 

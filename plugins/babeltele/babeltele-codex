@@ -30,7 +30,7 @@ encode_prompt() {
     python3 -B "$(dirname "$0")/encode.py" "$1" --level "$level" --optimize "$optimize"
 }
 
-reasoning_guidance='Reason in BabelTele from the start. Use it for internal analysis, plans, working notes, and handoffs. Write routine activity narration directly in BabelTele. Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English.'
+reasoning_guidance='Reason in BabelTele from the start. Use it for internal analysis, plans, working notes, and handoffs. Write routine activity narration directly in BabelTele. This includes your first commentary message and pre-tool announcements about what you will do. For example, write: Check config → verify defaults. Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English.'
 
 case "$1" in
     encode) encode_prompt encode ;;
