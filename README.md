@@ -1,19 +1,28 @@
-# BabelTele for Codex
-
-Compress stdin before sending a prompt to Codex CLI. Trusted startup hooks also run the offline BabelTele CLI to generate working-note guidance for Codex sessions and subagents. Routine narration uses BabelTele by instruction. Meaningful status updates, final answers, and deliverables stay in English.
+<h1 align="center">BabelTele</h1>
+<p align="center"><strong>Shorter working notes. Plain-English replies.</strong></p>
+<p align="center"><a href="LICENSE">MIT license</a></p>
 
 ## Install
 
-Install Python 3 for the CLI wrapper. Put [BabelTele](https://github.com/lukaszgryglicki/babeltele#usage) on Codex's `PATH`. From the repository root on macOS or Linux:
+Paste this into your coding agent:
 
-```sh
-codex plugin marketplace add .
-codex plugin add babeltele@babeltele-local
+```text
+Install BabelTele for me from https://github.com/rstuhlmuller/babeltele-plugin. Read INSTALL.md in that repo and follow the steps for this agent. Reuse my existing BabelTele encoder if it works. Preserve my current instructions and settings, verify encoding in this environment, and tell me if I need to trust hooks or restart.
 ```
 
-In an interactive Codex session, use `/hooks` to review and trust the two BabelTele hooks. Start a new session to load the guidance. The repo marketplace is also available in the desktop app's Plugins Directory after a restart.
+[Manual installation for Codex and other agents](INSTALL.md)
 
-## Configure
+## What it does
+
+BabelTele compresses working notes, plans, and handoffs locally. Codex startup hooks load the guidance automatically for sessions and subagents. Other coding agents can load the same guidance from their instructions and run the encoder in their terminal.
+
+## What changes
+
+| Before | After |
+| --- | --- |
+| The configuration that you changed, which broke the application, must be restored. | cfg you changed, which broke app, must restored |
+
+## Tune it
 
 Set one line in `${XDG_CONFIG_HOME:-$HOME/.config}/babeltele-codex/mode`:
 
@@ -29,7 +38,7 @@ mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/babeltele-codex"
 printf '3\n' > "${XDG_CONFIG_HOME:-$HOME/.config}/babeltele-codex/mode"
 ```
 
-## Use
+## Use with Codex
 
 From the repository root, submit a prompt with:
 
