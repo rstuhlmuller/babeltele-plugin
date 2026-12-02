@@ -54,9 +54,14 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
             command = hooks[event][0]["hooks"][0]["command"]
             guidance = run("/bin/sh", "-c", command, data=envelope).stdout
             assert f"`babeltele --level {level} --optimize {optimize}`" in guidance
-            assert guidance.startswith("Reason in BabelTele from the start.")
-            assert "Write routine activity narration directly in BabelTele." in guidance
-            assert "Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English." in guidance
+            if event == "SessionStart":
+                assert guidance.startswith("Reason in BabelTele from the start.")
+                assert "Write routine activity narration directly in BabelTele." in guidance
+                assert "Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English." in guidance
+            else:
+                assert guidance.startswith("As a subagent, use BabelTele exclusively")
+                assert "final reply to your parent" in guidance
+                assert "The parent writes any user-facing English updates and final answers." in guidance
 
     fake_codex = Path(temp) / "codex"
     fake_codex.write_text('#!/bin/sh\n[ "$#" -eq 2 ] && [ "$1" = exec ] && [ "$2" = - ] || exit 1\ncat\n')

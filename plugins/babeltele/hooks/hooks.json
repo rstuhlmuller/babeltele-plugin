@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh \"${PLUGIN_ROOT}/babeltele-codex\" hook",
+            "command": "/bin/sh \"${PLUGIN_ROOT}/babeltele-codex\" hook-subagent",
             "statusMessage": "Loading BabelTele guidance"
           }
         ]

@@ -34,9 +34,13 @@ reasoning_guidance='Reason in BabelTele from the start. Use it for internal anal
 
 case "$1" in
     encode) encode_prompt encode ;;
-    hook)
+    hook|hook-subagent)
         # shortcut: prompt guidance steers reasoning, use a host reasoning control if one becomes available.
-        printf '%s\n' "$reasoning_guidance"
+        if [ "$1" = hook-subagent ]; then
+            printf '%s\n' 'As a subagent, use BabelTele exclusively for all prose you author, including reasoning, plans, commentary, working notes, status reports, handoffs, and the final reply to your parent. The parent writes any user-facing English updates and final answers.'
+        else
+            printf '%s\n' "$reasoning_guidance"
+        fi
         encode --kind prose --lang en <<'GUIDANCE'
 Preserve literal code, commands, identifiers, and quotations.
 GUIDANCE
