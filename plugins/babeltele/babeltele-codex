@@ -30,15 +30,17 @@ encode_prompt() {
     python3 -B "$(dirname "$0")/encode.py" "$1" --level "$level" --optimize "$optimize"
 }
 
+reasoning_guidance='Reason in BabelTele from the start. Use it for internal analysis, plans, working notes, and handoffs. Write routine activity narration directly in BabelTele. Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English.'
+
 case "$1" in
     encode) encode_prompt encode ;;
     hook)
-        # shortcut: startup context steers written notes, use a host rewrite API if one becomes available.
+        # shortcut: prompt guidance steers reasoning, use a host reasoning control if one becomes available.
+        printf '%s\n' "$reasoning_guidance"
         encode --kind prose --lang en <<'GUIDANCE'
-Use BabelTele for working notes, plans, and agent handoffs. Preserve literal code, commands, identifiers, and quotations.
+Preserve literal code, commands, identifiers, and quotations.
 GUIDANCE
         printf '\nEncode longer working notes with `babeltele --level %s --optimize %s`.\n' "$level" "$optimize"
-        printf '%s\n' 'Keep user-facing messages and deliverables in plain English.'
         ;;
     exec)
         shift
@@ -47,7 +49,7 @@ GUIDANCE
             printf '%s\n' 'BabelTele produced an empty prompt.' >&2
             exit 1
         fi
-        printf '%s\n\n%s\n' 'Use BabelTele for working notes. Keep user-facing messages and deliverables in plain English.' "$prompt" | codex exec "$@" -
+        printf '%s\n\n%s\n' "$reasoning_guidance" "$prompt" | codex exec "$@" -
         ;;
     *)
         printf '%s\n' 'Usage: babeltele-codex encode | exec [CODEX OPTIONS] (reads stdin)' >&2

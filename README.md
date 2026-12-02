@@ -1,6 +1,6 @@
 # BabelTele for Codex
 
-Compress stdin before sending a prompt to Codex CLI. Trusted startup hooks also run the offline BabelTele CLI to generate working-note guidance for Codex sessions and subagents. User-facing messages and deliverables stay in English by instruction.
+Compress stdin before sending a prompt to Codex CLI. Trusted startup hooks also run the offline BabelTele CLI to generate working-note guidance for Codex sessions and subagents. Routine narration uses BabelTele by instruction. Meaningful status updates, final answers, and deliverables stay in English.
 
 ## Install
 
@@ -45,7 +45,7 @@ BabelTele encodes locally and works with any model provider supported by Codex. 
 
 Use `encode` in place of `exec` to preview the compressed text or encode a working note. The wrapper preserves quoted text and Markdown code spans. Put exact identifiers and commands in quotes or backticks. Compression of the surrounding prose is lossy.
 
-The CLI wrapper compresses the input before Codex receives it. The desktop chat composer sends its original text. Startup hooks steer working notes, while private model reasoning is outside the hook interface. [Codex hook reference](https://learn.chatgpt.com/docs/hooks)
+The CLI wrapper compresses the input before Codex receives it. The desktop chat composer sends its original text. Session and subagent startup hooks instruct Codex to use BabelTele for reasoning and routine activity narration. Codex generates its own tool activity labels. Delivery of the instruction is deterministic. Codex keeps private reasoning outside the hook interface, so the plugin cannot verify whether the model followed it. [Codex hook reference](https://learn.chatgpt.com/docs/hooks)
 
 ## Token savings
 

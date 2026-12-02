@@ -54,7 +54,9 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
             command = hooks[event][0]["hooks"][0]["command"]
             guidance = run("/bin/sh", "-c", command, data=envelope).stdout
             assert f"`babeltele --level {level} --optimize {optimize}`" in guidance
-            assert "Keep user-facing messages and deliverables in plain English." in guidance
+            assert guidance.startswith("Reason in BabelTele from the start.")
+            assert "Write routine activity narration directly in BabelTele." in guidance
+            assert "Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English." in guidance
 
     fake_codex = Path(temp) / "codex"
     fake_codex.write_text('#!/bin/sh\n[ "$#" -eq 2 ] && [ "$1" = exec ] && [ "$2" = - ] || exit 1\ncat\n')
@@ -62,7 +64,9 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     env["PATH"] = f"{temp}:{env['PATH']}"
 
     submitted = run(script, "exec").stdout
-    assert "Keep user-facing messages and deliverables in plain English." in submitted
+    assert submitted.startswith("Reason in BabelTele from the start.")
+    assert "Write routine activity narration directly in BabelTele." in submitted
+    assert "Keep meaningful status updates, blockers, requests for user action, final answers, and deliverables in plain English." in submitted
     assert submitted.split("\n\n", 1)[1].rstrip("\n") == expected.rstrip("\n")
 
     structured_prompt = 'The field "cost" must be the total.\n'
