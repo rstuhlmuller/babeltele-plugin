@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -12,7 +13,12 @@ hooks = json.loads((plugin / "hooks" / "hooks.json").read_text())["hooks"]
 prompt = "The configuration that you changed, which broke the application, must be restored.\n"
 
 with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
-    env = {**os.environ, "XDG_CONFIG_HOME": temp, "PLUGIN_ROOT": str(plugin)}
+    env = {
+        **os.environ,
+        "XDG_CONFIG_HOME": temp,
+        "XDG_STATE_HOME": temp,
+        "PLUGIN_ROOT": str(plugin),
+    }
     state = Path(temp) / "babeltele-codex"
     state.mkdir()
     mode_file = state / "mode"
@@ -21,6 +27,9 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
         return subprocess.run(
             args, input=data, env=env, text=True, capture_output=True, check=check
         )
+
+    report = plugin / "savings.py"
+    assert "No BabelTele token counts" in run("python3", report).stdout
 
     for mode, level, optimize in [
         (None, "2", "tokens"),
@@ -61,6 +70,19 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     structured_submission = run(script, "exec", data=structured_prompt).stdout
     assert 'field "cost" must total' in structured_submission
 
+    def token_count(value):
+        stats = run("babeltele", "--stats", data=value).stderr
+        return int(re.search(r"tokens (\d+) →", stats)[1])
+
+    original = token_count(prompt) + token_count(structured_prompt)
+    encoded = sum(
+        token_count(value.split("\n\n", 1)[1])
+        for value in (submitted, structured_submission)
+    )
+    summary = run("python3", report).stdout
+    assert f"exec: 2 runs, {original} → {encoded} tokens, {original - encoded:+} saved" in summary
+    assert "encode: 10 runs" in summary
+
     mode_file.write_text("invalid\n")
     rejected = run(script, "exec", check=False)
     assert rejected.returncode != 0 and not rejected.stdout
@@ -85,5 +107,6 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     failed_encoder.write_text("#!/bin/sh\nprintf 'partial output'\nexit 1\n")
     failed = run(script, "exec", "-c", 'model_provider="my_gateway"', check=False)
     assert failed.returncode != 0 and not failed.stdout
+    assert "exec: 3 runs" in run("python3", report).stdout
 
 print("BabelTele smoke checks passed.")
