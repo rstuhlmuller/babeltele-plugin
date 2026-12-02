@@ -1,0 +1,42 @@
+# BabelTele for Codex
+
+Compress stdin before sending a prompt to Codex CLI. Trusted startup hooks also run the offline BabelTele CLI to generate working-note guidance for Codex sessions and subagents. User-facing messages and deliverables stay in English by instruction.
+
+## Install
+
+Put [BabelTele](https://github.com/lukaszgryglicki/babeltele#usage) on Codex's `PATH`. From the repository root on macOS or Linux:
+
+```sh
+codex plugin marketplace add .
+codex plugin add babeltele@babeltele-local
+```
+
+In an interactive Codex session, use `/hooks` to review and trust the two BabelTele hooks. Start a new session to load the guidance. The repo marketplace is also available in the desktop app's Plugins Directory after a restart.
+
+## Configure
+
+Set one line in `${XDG_CONFIG_HOME:-$HOME/.config}/babeltele-codex/mode`:
+
+| Value | Mode |
+| --- | --- |
+| `1` | Light. Keeps articles and punctuation. |
+| `2` | BabelTele. Default when the file is absent. |
+| `3` | Aggressive. Also drops clause commas and omissible relative pronouns. |
+| `3 chars` | Aggressive with `-O chars`. Also disemvowels long words and can cost more tokens. |
+
+```sh
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/babeltele-codex"
+printf '3\n' > "${XDG_CONFIG_HOME:-$HOME/.config}/babeltele-codex/mode"
+```
+
+## Use
+
+From the repository root, submit a prompt with:
+
+```sh
+./plugins/babeltele/babeltele-codex exec < prompt.md
+```
+
+Use `encode` in place of `exec` to preview the compressed text or encode a working note. Compression is lossy. Review prompts containing exact quotes, commands, or code before submitting.
+
+The CLI wrapper compresses the input before Codex receives it. The desktop chat composer sends its original text. Startup hooks steer working notes, while private model reasoning is outside the hook interface. [Codex hook reference](https://learn.chatgpt.com/docs/hooks)

@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh \"${PLUGIN_ROOT}/babeltele-codex\" hook",
+            "statusMessage": "Loading BabelTele guidance"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh \"${PLUGIN_ROOT}/babeltele-codex\" hook",
+            "statusMessage": "Loading BabelTele guidance"
+          }
+        ]
+      }
+    ]
+  }
+}
