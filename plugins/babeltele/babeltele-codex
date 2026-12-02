@@ -26,8 +26,12 @@ encode() {
     babeltele --level "$level" --optimize "$optimize" "$@"
 }
 
+encode_prompt() {
+    python3 "$(dirname "$0")/encode.py" --level "$level" --optimize "$optimize"
+}
+
 case "$1" in
-    encode) encode ;;
+    encode) encode_prompt ;;
     hook)
         # shortcut: startup context steers written notes, use a host rewrite API if one becomes available.
         encode --kind prose --lang en <<'GUIDANCE'
@@ -38,7 +42,7 @@ GUIDANCE
         ;;
     exec)
         shift
-        prompt=$(encode)
+        prompt=$(encode_prompt)
         if [ -z "$prompt" ]; then
             printf '%s\n' 'BabelTele produced an empty prompt.' >&2
             exit 1

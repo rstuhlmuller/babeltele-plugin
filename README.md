@@ -4,7 +4,7 @@ Compress stdin before sending a prompt to Codex CLI. Trusted startup hooks also 
 
 ## Install
 
-Put [BabelTele](https://github.com/lukaszgryglicki/babeltele#usage) on Codex's `PATH`. From the repository root on macOS or Linux:
+Install Python 3 for the CLI wrapper. Put [BabelTele](https://github.com/lukaszgryglicki/babeltele#usage) on Codex's `PATH`. From the repository root on macOS or Linux:
 
 ```sh
 codex plugin marketplace add .
@@ -43,6 +43,6 @@ BabelTele encodes locally and works with any model provider supported by Codex. 
 ./plugins/babeltele/babeltele-codex exec -c 'model_provider="my_gateway"' < prompt.md
 ```
 
-Use `encode` in place of `exec` to preview the compressed text or encode a working note. Compression is lossy. Review prompts containing exact quotes, commands, or code before submitting.
+Use `encode` in place of `exec` to preview the compressed text or encode a working note. The wrapper preserves quoted text and Markdown code spans. Put exact identifiers and commands in quotes or backticks. Compression of the surrounding prose is lossy.
 
 The CLI wrapper compresses the input before Codex receives it. The desktop chat composer sends its original text. Startup hooks steer working notes, while private model reasoning is outside the hook interface. [Codex hook reference](https://learn.chatgpt.com/docs/hooks)

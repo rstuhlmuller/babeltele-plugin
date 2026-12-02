@@ -34,6 +34,12 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
         expected = run("babeltele", "--level", level, "--optimize", optimize).stdout
         assert run(script, "encode").stdout == expected
 
+        literals = ['"cost"', "'application'", '`--level 2`', r'"a\"b"', '“configuration”']
+        mixed_prompt = f"The configuration must contain {', '.join(literals)}.\n"
+        mixed_output = run(script, "encode", data=mixed_prompt).stdout
+        assert all(literal in mixed_output for literal in literals)
+        assert "ZXQBT" not in mixed_output
+
         for event in ("SessionStart", "SubagentStart"):
             envelope = json.dumps({"hook_event_name": event, "cwd": temp})
             command = hooks[event][0]["hooks"][0]["command"]
@@ -49,6 +55,11 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     submitted = run(script, "exec").stdout
     assert "Keep user-facing messages and deliverables in plain English." in submitted
     assert submitted.split("\n\n", 1)[1].rstrip("\n") == expected.rstrip("\n")
+
+    structured_prompt = 'The field "cost" must be the total.\n'
+    mode_file.write_text("2\n")
+    structured_submission = run(script, "exec", data=structured_prompt).stdout
+    assert 'field "cost" must total' in structured_submission
 
     mode_file.write_text("invalid\n")
     rejected = run(script, "exec", check=False)
@@ -67,9 +78,12 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     assert run(script, "exec", "-c", 'model_provider="my_gateway"').stdout == submitted
 
     failed_encoder = Path(temp) / "babeltele"
-    failed_encoder.write_text("#!/bin/sh\nprintf 'partial output'\nexit 1\n")
+    failed_encoder.write_text("#!/bin/sh\nprintf 'encoder lost the literal'\n")
     failed_encoder.chmod(0o700)
-    failed = run(script, "exec", check=False)
+    assert run(script, "encode", data=structured_prompt).stdout == structured_prompt
+
+    failed_encoder.write_text("#!/bin/sh\nprintf 'partial output'\nexit 1\n")
+    failed = run(script, "exec", "-c", 'model_provider="my_gateway"', check=False)
     assert failed.returncode != 0 and not failed.stdout
 
 print("BabelTele smoke checks passed.")
