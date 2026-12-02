@@ -37,6 +37,12 @@ From the repository root, submit a prompt with:
 ./plugins/babeltele/babeltele-codex exec < prompt.md
 ```
 
+BabelTele encodes locally and works with any model provider supported by Codex. The wrapper uses your Codex configuration by default and forwards options after `exec`. For example, to select a provider already configured as `my_gateway`:
+
+```sh
+./plugins/babeltele/babeltele-codex exec -c 'model_provider="my_gateway"' < prompt.md
+```
+
 Use `encode` in place of `exec` to preview the compressed text or encode a working note. Compression is lossy. Review prompts containing exact quotes, commands, or code before submitting.
 
 The CLI wrapper compresses the input before Codex receives it. The desktop chat composer sends its original text. Startup hooks steer working notes, while private model reasoning is outside the hook interface. [Codex hook reference](https://learn.chatgpt.com/docs/hooks)

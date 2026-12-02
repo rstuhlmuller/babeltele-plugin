@@ -57,6 +57,15 @@ with tempfile.TemporaryDirectory(prefix="babeltele smoke ") as temp:
     empty = run(script, "exec", data="", check=False)
     assert empty.returncode != 0 and not empty.stdout
 
+    mode_file.write_text("3 chars\n")
+    fake_codex.write_text(
+        '#!/bin/sh\n'
+        '[ "$#" -eq 4 ] && [ "$1" = exec ] && [ "$2" = -c ] && '
+        """[ "$3" = 'model_provider="my_gateway"' ] && [ "$4" = - ] || exit 1\n"""
+        'cat\n'
+    )
+    assert run(script, "exec", "-c", 'model_provider="my_gateway"').stdout == submitted
+
     failed_encoder = Path(temp) / "babeltele"
     failed_encoder.write_text("#!/bin/sh\nprintf 'partial output'\nexit 1\n")
     failed_encoder.chmod(0o700)

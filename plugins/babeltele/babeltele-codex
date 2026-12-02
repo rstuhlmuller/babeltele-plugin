@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 1 ]; then
-    printf '%s\n' 'Usage: babeltele-codex encode|exec (reads stdin)' >&2
+if [ "$#" -ne 1 ] && [ "${1:-}" != exec ]; then
+    printf '%s\n' 'Usage: babeltele-codex encode | exec [CODEX OPTIONS] (reads stdin)' >&2
     exit 1
 fi
 
@@ -37,15 +37,16 @@ GUIDANCE
         printf '%s\n' 'Keep user-facing messages and deliverables in plain English.'
         ;;
     exec)
+        shift
         prompt=$(encode)
         if [ -z "$prompt" ]; then
             printf '%s\n' 'BabelTele produced an empty prompt.' >&2
             exit 1
         fi
-        printf '%s\n\n%s\n' 'Use BabelTele for working notes. Keep user-facing messages and deliverables in plain English.' "$prompt" | codex exec -
+        printf '%s\n\n%s\n' 'Use BabelTele for working notes. Keep user-facing messages and deliverables in plain English.' "$prompt" | codex exec "$@" -
         ;;
     *)
-        printf '%s\n' 'Usage: babeltele-codex encode|exec (reads stdin)' >&2
+        printf '%s\n' 'Usage: babeltele-codex encode | exec [CODEX OPTIONS] (reads stdin)' >&2
         exit 1
         ;;
 esac
